@@ -1,0 +1,122 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "structured-minutes",
+  "description": "meeting-minutes 技能的结构化中间结果。模型按本结构整理后交给 render_minutes.py 渲染。",
+  "type": "object",
+  "required": ["title"],
+  "additionalProperties": true,
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "会议主题"
+    },
+    "date": {
+      "type": "string",
+      "description": "会议日期，优先 YYYY-MM-DD"
+    },
+    "time": {
+      "type": "string",
+      "description": "会议时间范围，如 14:00-15:30"
+    },
+    "location": {
+      "type": "string",
+      "description": "会议地点或线上会议链接说明"
+    },
+    "host": {
+      "type": "string",
+      "description": "主持人"
+    },
+    "attendees": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "present": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "absent": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "description": "参会人列表，或包含 present/absent 的对象"
+    },
+    "absentees": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "缺席人列表"
+    },
+    "conclusions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "核心结论，每条一句话、可验证"
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title"],
+        "additionalProperties": true,
+        "properties": {
+          "title": { "type": "string" },
+          "summary": { "type": "string" },
+          "discussion": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "decisions": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "description": "议题列表"
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["task"],
+        "additionalProperties": true,
+        "properties": {
+          "task": { "type": "string", "description": "待办事项，动词开头" },
+          "owner": { "type": "string", "description": "责任人；未明确时写 待确认" },
+          "due": { "type": "string", "description": "截止时间，优先 YYYY-MM-DD；未明确时写 待确认" },
+          "priority": {
+            "type": "string",
+            "enum": ["高", "中", "低"],
+            "default": "中"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["待开始", "进行中", "已完成", "阻塞"],
+            "default": "待开始"
+          }
+        }
+      },
+      "description": "待办事项列表"
+    },
+    "risks": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "风险：触发条件 + 影响 + 当前应对"
+    },
+    "open_issues": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "遗留问题：问题 + 下一步 + 承接方"
+    },
+    "source": {
+      "type": "string",
+      "description": "原始材料名称或来源说明"
+    }
+  }
+}
